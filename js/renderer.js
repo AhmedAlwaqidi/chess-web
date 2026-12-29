@@ -83,7 +83,6 @@
     }
 
     App.updateCaptured();
-    App.updateHistory();
     App.updateStatus();
   };
 })(window.ChessApp);

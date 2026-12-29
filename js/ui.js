@@ -1,4 +1,4 @@
-// Side-panel rendering: status text, captured pieces, move history.
+// Side-panel rendering: status text and captured pieces.
 
 (function (App) {
   'use strict';
@@ -37,22 +37,6 @@
     if (!blackCaptured.length) {
       blackEl.insertAdjacentHTML('beforeend', '<span style="color:var(--text-muted);font-size:12px">none</span>');
     }
-  };
-
-  App.updateHistory = function () {
-    const el = document.getElementById('history');
-    el.innerHTML = '';
-    const hist = App.state.game.history();
-    for (let i = 0; i < hist.length; i += 2) {
-      const row = document.createElement('div');
-      row.className = 'move-row';
-      row.innerHTML =
-        `<span class="move-num">${Math.floor(i / 2) + 1}.</span>` +
-        `<span class="move-white">${hist[i] || ''}</span>` +
-        `<span class="move-black">${hist[i + 1] || ''}</span>`;
-      el.appendChild(row);
-    }
-    el.scrollTop = el.scrollHeight;
   };
 
   App.updateStatus = function () {
