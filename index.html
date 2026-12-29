@@ -358,6 +358,7 @@
     let legalTargets = [];             // verbose moves from selected square
     let flipped = false;
     let pendingPromotion = null;       // {from, to} algebraic
+    let animatedPly = 0;               // history length already animated
 
     const FILES = ['a','b','c','d','e','f','g','h'];
 
@@ -389,6 +390,7 @@
           sq.className = 'square ' + ((dr + dc) % 2 === 0 ? 'light' : 'dark');
 
           const name = alg(r, c);
+          sq.dataset.square = name;
 
           if (name === selected) sq.classList.add('selected');
           if (name === lastFrom || name === lastTo) sq.classList.add('last-move');
@@ -420,6 +422,51 @@
       updateStatus();
       updateCaptured();
       updateHistory();
+
+      // Animate the piece that was just moved (player or AI).
+      if (hist.length > animatedPly) {
+        animatedPly = hist.length;
+        animateMove(hist[hist.length - 1]);
+      }
+    }
+
+    function animateMove(mv) {
+      const boardEl = document.getElementById('board');
+      const fromSq = boardEl.querySelector(`[data-square="${mv.from}"]`);
+      const toSq = boardEl.querySelector(`[data-square="${mv.to}"]`);
+      if (!fromSq || !toSq) return;
+
+      const slide = (fromEl, toEl, pieceEl, duration) => {
+        if (!pieceEl) return;
+        const dx = fromEl.offsetLeft - toEl.offsetLeft;
+        const dy = fromEl.offsetTop - toEl.offsetTop;
+        pieceEl.style.transition = 'none';
+        pieceEl.style.transform = `translate(${dx}px, ${dy}px)`;
+        pieceEl.getBoundingClientRect(); // force reflow so the start position applies
+        requestAnimationFrame(() => {
+          pieceEl.style.transition = `transform ${duration}ms cubic-bezier(0.22, 0.8, 0.3, 1)`;
+          pieceEl.style.transform = 'translate(0, 0)';
+        });
+      };
+
+      slide(fromSq, toSq, toSq.querySelector('.piece'), 220);
+
+      // Castling: also slide the rook.
+      if (mv.flags && mv.flags.includes('k')) {
+        const rank = mv.color === 'w' ? '1' : '8';
+        const rookFrom = 'h' + rank;
+        const rookTo = 'f' + rank;
+        const rf = boardEl.querySelector(`[data-square="${rookFrom}"]`);
+        const rt = boardEl.querySelector(`[data-square="${rookTo}"]`);
+        if (rf && rt) slide(rf, rt, rt.querySelector('.piece'), 220);
+      } else if (mv.flags && mv.flags.includes('q')) {
+        const rank = mv.color === 'w' ? '1' : '8';
+        const rookFrom = 'a' + rank;
+        const rookTo = 'd' + rank;
+        const rf = boardEl.querySelector(`[data-square="${rookFrom}"]`);
+        const rt = boardEl.querySelector(`[data-square="${rookTo}"]`);
+        if (rf && rt) slide(rf, rt, rt.querySelector('.piece'), 220);
+      }
     }
 
     function drawCoords() {
@@ -627,6 +674,7 @@
       legalTargets = [];
       isAIThinking = false;
       pendingPromotion = null;
+      animatedPly = 0;
       document.getElementById('promoModal').classList.remove('active');
       renderBoard();
     });
