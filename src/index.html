@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess vs AI</title>
+  <meta
+    name="description"
+    content="Play chess against a built-in AI opponent in your browser. Choose difficulty, undo moves, and flip the board."
+  >
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="container">
+    <div class="board-wrap">
+      <div class="board" id="board" role="grid" aria-roledescription="chess board"
+           aria-label="Chess board, white at the bottom" aria-rowcount="8" aria-colcount="8"></div>
+      <div class="coord coord-file" id="coordFile"></div>
+      <div class="coord coord-rank" id="coordRank"></div>
+    </div>
+
+    <div class="side-panel">
+      <div class="panel">
+        <div class="panel-title">Status</div>
+        <div class="status" id="status" role="status" aria-live="polite">Your turn</div>
+        <div class="turn-row">
+          <div class="turn-dot white-turn" id="turnDot" aria-hidden="true"></div>
+          <span id="turnText">White to move</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Captured</div>
+        <div class="captured" id="capturedWhite" role="img" aria-label="Pieces captured by white"></div>
+        <div class="captured" id="capturedBlack" role="img" aria-label="Pieces captured by black"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Eval</div>
+        <div class="eval-box" id="evalBox" aria-live="polite">—</div>
+        <div class="hint-row">
+          <button class="btn" id="hintBtn" aria-label="Show AI hint">Hint</button>
+          <button class="btn" id="copyFenBtn" aria-label="Copy FEN">FEN</button>
+          <button class="btn" id="copyPgnBtn" aria-label="Copy PGN">PGN</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Controls</div>
+        <div class="controls">
+          <button class="btn" id="newGameBtn">New Game</button>
+          <button class="btn" id="flipBtn">Flip</button>
+          <button class="btn" id="themeToggleBtn">Theme</button>
+          <button class="btn" id="soundToggleBtn">Sound: On</button>
+        </div>
+        <div class="depth-row">
+          <span id="depthLabel">AI strength</span>
+          <select id="depthSelect" aria-labelledby="depthLabel">
+            <option value="1">Easy</option>
+            <option value="2">Normal</option>
+            <option value="3" selected>Hard</option>
+          </select>
+          <button class="btn" id="undoBtn">Undo</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="modal" id="promoModal" role="dialog" aria-modal="true"
+       aria-label="Choose promotion piece">
+    <div class="promo-choices" id="promoChoices"></div>
+  </div>
+
+  <script src="vendor/chess.js"></script>
+  <script src="js/constants.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/aiClient.js"></script>
+  <script src="js/gameState.js"></script>
+  <script src="js/animator.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/controller.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
