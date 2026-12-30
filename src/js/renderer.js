@@ -97,12 +97,9 @@
           piece.draggable = false;
           piece.className =
             "piece " + (entry.color === "w" ? "white" : "black");
-          const symbol =
-            entry.color === "w"
-              ? entry.type.toUpperCase()
-              : entry.type.toLowerCase();
+          const symbol = entry.type.toUpperCase();
           piece.src = App.pieceAsset(entry.type, entry.color);
-          piece.alt = symbol.toUpperCase();
+          piece.alt = symbol;
           sq.appendChild(piece);
         }
 

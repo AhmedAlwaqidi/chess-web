@@ -110,8 +110,9 @@ window.ChessApp = window.ChessApp || {};
   // Single source of truth for piece art paths, used by the board renderer and
   // the promotion dialog; neither should build the filename by hand.
   App.pieceAsset = function (type, color) {
-    const name =
-      color === "w" ? "w" + type.toUpperCase() : "b" + type.toLowerCase();
-    return "assets/pieces/" + name + ".svg";
+    // Every asset is color prefix + upper-case type ("wP.svg", "bK.svg").
+    // Type case matters: case-insensitive filesystems hide a mismatch locally
+    // but a Linux runner serves 404s.
+    return "assets/pieces/" + color + type.toUpperCase() + ".svg";
   };
 })(window.ChessApp);

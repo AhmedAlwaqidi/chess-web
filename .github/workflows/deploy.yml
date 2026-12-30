@@ -32,7 +32,9 @@ jobs:
 
       - run: npm run lint
       - run: npm run perft
-      - run: npx playwright install --with-deps chromium
+      # playwright.config.js selects firefox/webkit/mobile under CI, so every
+      # engine must be installed here or those projects fail to launch.
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test
       - run: npm run build
 
