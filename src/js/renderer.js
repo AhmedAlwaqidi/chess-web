@@ -70,6 +70,24 @@
           sq.classList.add("check");
         }
 
+        if (entry) sq.classList.add("has-piece");
+
+        // Inline square coordinates: file on bottom rank, rank on left column.
+        if (vr === 7) {
+          const fileSpan = document.createElement("span");
+          fileSpan.className = "sq-coord sq-coord-file";
+          fileSpan.textContent = App.FILES[dc];
+          fileSpan.setAttribute("aria-hidden", "true");
+          sq.appendChild(fileSpan);
+        }
+        if (vc === 0) {
+          const rankSpan = document.createElement("span");
+          rankSpan.className = "sq-coord sq-coord-rank";
+          rankSpan.textContent = String(8 - dr);
+          rankSpan.setAttribute("aria-hidden", "true");
+          sq.appendChild(rankSpan);
+        }
+
         if (isLegalTarget) {
           if (entry) sq.classList.add("can-capture");
           else sq.classList.add("valid-move");
@@ -117,37 +135,19 @@
       if (focusEl) focusEl.focus();
     }
 
-    // Coordinate labels (files a-h, ranks 8-1).
-    const fileEl = document.getElementById("coordFile");
-    const rankEl = document.getElementById("coordRank");
-    fileEl.innerHTML = "";
-    rankEl.innerHTML = "";
-
-    const af = App.state.flipped ? [...App.FILES].reverse() : App.FILES;
-    const ar = App.state.flipped
-      ? [1, 2, 3, 4, 5, 6, 7, 8]
-      : [8, 7, 6, 5, 4, 3, 2, 1];
-
-    af.forEach((f) => {
-      const s = document.createElement("span");
-      s.textContent = f;
-      fileEl.appendChild(s);
-    });
-    ar.forEach((n) => {
-      const s = document.createElement("span");
-      s.textContent = n;
-      rankEl.appendChild(s);
-    });
-
     // Animate the most recently made move.
     if (hist.length > App.state.animatedPly) {
       App.state.animatedPly = hist.length;
       App.animateMove(hist[hist.length - 1]);
     }
 
+    boardEl.classList.toggle(
+      "player-turn",
+      !game.game_over() && game.turn() === "w" && !App.state.isAIThinking
+    );
+
     App.updateCaptured();
     App.updateStatus();
-    App.updateEval();
     App.saveGame();
   };
 })(window.ChessApp);

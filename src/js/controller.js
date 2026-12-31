@@ -482,10 +482,24 @@
     const statusEl = document.getElementById("status");
     if (statusEl) statusEl.textContent = "Finding a hint...";
 
-    const best = await requestHint(fen, 2).catch((err) => {
-      reportAIError(err);
-      return null;
-    });
+    const hintBtn = document.getElementById("hintBtn");
+    if (hintBtn) {
+      hintBtn.disabled = true;
+      hintBtn.setAttribute("aria-busy", "true");
+    }
+
+    let best = null;
+    try {
+      best = await requestHint(fen, 2).catch((err) => {
+        reportAIError(err);
+        return null;
+      });
+    } finally {
+      if (hintBtn) {
+        hintBtn.disabled = false;
+        hintBtn.removeAttribute("aria-busy");
+      }
+    }
 
     if (statusEl && statusEl.textContent === "Finding a hint...") {
       App.updateStatus();
