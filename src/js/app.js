@@ -47,12 +47,13 @@
     if (undoable) App.maybePrefetchHint();
   });
 
-  document.getElementById("flipBtn").addEventListener("click", () => {
+  document.getElementById("flipBtn").addEventListener("click", (e) => {
     App.state.flipped = !App.state.flipped;
+    e.currentTarget.setAttribute("aria-pressed", String(App.state.flipped));
     App.renderBoard(boardEl);
   });
 
-  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  document.getElementById("themeToggleBtn").addEventListener("click", (e) => {
     const body = document.body;
     if (body.dataset.theme === "walnut") {
       body.dataset.theme = "slate";
@@ -61,6 +62,10 @@
     } else {
       body.dataset.theme = "walnut";
     }
+    e.currentTarget.setAttribute(
+      "aria-pressed",
+      String(Boolean(body.dataset.theme))
+    );
   });
   document.getElementById("depthSelect").addEventListener("change", (e) => {
     const depth = parseInt(e.target.value, 10);
@@ -76,30 +81,42 @@
     e.currentTarget.textContent = App.state.soundOn
       ? "Sound: On"
       : "Sound: Off";
+    e.currentTarget.setAttribute("aria-pressed", String(App.state.soundOn));
   });
 
   document.getElementById("hintBtn").addEventListener("click", () => {
     App.showHint();
   });
 
-  document.getElementById("copyFenBtn").addEventListener("click", async (e) => {
-    try {
-      await navigator.clipboard.writeText(App.state.game.fen());
-      e.target.textContent = "FEN copied";
-    } catch (err) {
-      e.target.textContent = "FEN err";
-    }
-    setTimeout(() => (e.target.textContent = "FEN"), 1500);
+  // Mobile drawer toggle (phone only; CSS hides #menuBtn on desktop).
+  const railEl = document.getElementById("sideRail");
+  const menuBtn = document.getElementById("menuBtn");
+  const railScrim = document.getElementById("railScrim");
+  App.state = App.state || {};
+  App.state.railOpen = false;
+  function setRailOpen(open) {
+    App.state.railOpen = open;
+    railEl.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  menuBtn.addEventListener("click", () => setRailOpen(!App.state.railOpen));
+  railScrim.addEventListener("click", () => setRailOpen(false));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && App.state.railOpen) setRailOpen(false);
   });
-
-  document.getElementById("copyPgnBtn").addEventListener("click", async (e) => {
-    try {
-      await navigator.clipboard.writeText(App.state.game.pgn());
-      e.target.textContent = "PGN copied";
-    } catch (err) {
-      e.target.textContent = "PGN err";
-    }
-    setTimeout(() => (e.target.textContent = "PGN"), 1500);
+  // Close drawer after a rail control is used on phone (except depthSelect/hintBtn).
+  [
+    "newGameBtn",
+    "flipBtn",
+    "themeToggleBtn",
+    "soundToggleBtn",
+    "undoBtn",
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 959px)").matches) setRailOpen(false);
+    });
   });
 
   // Init: restore saved game + preferences if available, otherwise start fresh.

@@ -56,7 +56,10 @@
     const saved = readPref(PREF_KEYS.sound);
     if (saved === "on" || saved === "off") App.state.soundOn = saved === "on";
     const btn = document.getElementById("soundToggleBtn");
-    if (btn) btn.textContent = App.state.soundOn ? "Sound: On" : "Sound: Off";
+    if (btn) {
+      btn.textContent = App.state.soundOn ? "Sound: On" : "Sound: Off";
+      btn.setAttribute("aria-pressed", String(App.state.soundOn));
+    }
   };
 
   App.saveDifficulty = function (depth) {

@@ -24,23 +24,23 @@
       pieceEl.style.transform = `translate(${dx}px, ${dy}px)`;
       pieceEl.getBoundingClientRect();
       requestAnimationFrame(() => {
-        pieceEl.style.transition = `transform ${duration}ms cubic-bezier(0.22, 0.8, 0.3, 1)`;
+        pieceEl.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
         pieceEl.style.transform = "translate(0, 0)";
       });
     };
 
-    slide(fromSq, toSq, toSq.querySelector(".piece"), 220);
+    slide(fromSq, toSq, toSq.querySelector(".piece"), 180);
 
     if (mv.flags && mv.flags.includes("k")) {
       const rank = mv.color === "w" ? "1" : "8";
       const rf = boardEl.querySelector(`[data-square="h${rank}"]`);
       const rt = boardEl.querySelector(`[data-square="f${rank}"]`);
-      if (rf && rt) slide(rf, rt, rt.querySelector(".piece"), 220);
+      if (rf && rt) slide(rf, rt, rt.querySelector(".piece"), 180);
     } else if (mv.flags && mv.flags.includes("q")) {
       const rank = mv.color === "w" ? "1" : "8";
       const rf = boardEl.querySelector(`[data-square="a${rank}"]`);
       const rt = boardEl.querySelector(`[data-square="d${rank}"]`);
-      if (rf && rt) slide(rf, rt, rt.querySelector(".piece"), 220);
+      if (rf && rt) slide(rf, rt, rt.querySelector(".piece"), 180);
     }
   };
 })(window.ChessApp);

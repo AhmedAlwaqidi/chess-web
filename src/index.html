@@ -13,45 +13,53 @@
 </head>
 <body>
   <main class="container">
-    <div class="board-wrap">
-      <div class="board" id="board" role="grid" aria-roledescription="chess board"
-           aria-label="Chess board, white at the bottom" aria-rowcount="8" aria-colcount="8"></div>
-      <div class="coord coord-file" id="coordFile"></div>
-      <div class="coord coord-rank" id="coordRank"></div>
-    </div>
-
-    <div class="side-panel">
-      <div class="panel">
-        <div class="panel-title">Status</div>
-        <div class="status" id="status" role="status" aria-live="polite">Your turn</div>
-        <div class="turn-row">
+    <div class="board-col">
+      <header class="header">
+        <button class="btn btn-icon" id="menuBtn" type="button" aria-expanded="false" aria-controls="sideRail" aria-label="Show controls">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="5" x2="17" y2="5" />
+            <line x1="3" y1="10" x2="17" y2="10" />
+            <line x1="3" y1="15" x2="17" y2="15" />
+          </svg>
+        </button>
+        <h1>Chess</h1>
+        <div class="turn-pill">
           <div class="turn-dot white-turn" id="turnDot" aria-hidden="true"></div>
           <span id="turnText">White to move</span>
         </div>
+      </header>
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-roledescription="chess board"
+             aria-label="Chess board, white at the bottom" aria-rowcount="8" aria-colcount="8"></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">Captured</div>
+      <div class="material-bar" id="materialBar">
         <div class="captured" id="capturedWhite" role="img" aria-label="Pieces captured by white"></div>
+        <div class="material-diff" id="materialDiff" aria-live="polite"></div>
         <div class="captured" id="capturedBlack" role="img" aria-label="Pieces captured by black"></div>
       </div>
-      <div class="panel">
-        <div class="panel-title">Eval</div>
-        <div class="eval-box" id="evalBox" aria-live="polite">—</div>
+    </div>
+
+    <aside class="rail" id="sideRail" aria-label="Game controls">
+      <section class="rail-group">
+        <div class="rail-label">Status</div>
+        <div class="status" id="status" role="status" aria-live="polite">Your turn</div>
+      </section>
+
+      <section class="rail-group">
+        <div class="rail-label">Hint</div>
         <div class="hint-row">
           <button class="btn" id="hintBtn" aria-label="Show AI hint">Hint</button>
-          <button class="btn" id="copyFenBtn" aria-label="Copy FEN">FEN</button>
-          <button class="btn" id="copyPgnBtn" aria-label="Copy PGN">PGN</button>
         </div>
-      </div>
+      </section>
 
-      <div class="panel">
-        <div class="panel-title">Controls</div>
+      <section class="rail-group sheet">
+        <div class="rail-label">Controls</div>
         <div class="controls">
-          <button class="btn" id="newGameBtn">New Game</button>
-          <button class="btn" id="flipBtn">Flip</button>
-          <button class="btn" id="themeToggleBtn">Theme</button>
-          <button class="btn" id="soundToggleBtn">Sound: On</button>
+          <button class="btn btn-primary" id="newGameBtn">New Game</button>
+          <button class="btn" id="flipBtn" aria-pressed="false">Flip</button>
+          <button class="btn" id="themeToggleBtn" aria-pressed="false">Theme</button>
+          <button class="btn" id="soundToggleBtn" aria-pressed="true">Sound: On</button>
         </div>
         <div class="depth-row">
           <span id="depthLabel">AI strength</span>
@@ -62,9 +70,10 @@
           </select>
           <button class="btn" id="undoBtn">Undo</button>
         </div>
-      </div>
+      </section>
 
-    </div>
+    </aside>
+    <div class="rail-scrim" id="railScrim" aria-hidden="true"></div>
   </main>
 
   <div class="modal" id="promoModal" role="dialog" aria-modal="true"

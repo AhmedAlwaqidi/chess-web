@@ -122,17 +122,6 @@ test.describe("persistence", () => {
   });
 });
 
-test.describe("evaluation bar", () => {
-  test("eval updates after a move", async ({ page }) => {
-    await openFresh(page);
-    const box = page.locator("#evalBox");
-    const before = await box.textContent();
-    await clickMove(page, "e2", "e4");
-    await expect(box).not.toHaveText(before, { timeout: 15000 });
-    await expect(box).toHaveText(/^[+-]?\d+\.\d$/);
-  });
-});
-
 test.describe("promotion", () => {
   test("promotion modal opens and promotes to a queen", async ({ page }) => {
     // White promotes on rank 8: pawn on a7, a8 empty, both kings out of the
@@ -240,25 +229,6 @@ test.describe("board polish", () => {
     );
     expect(broken).toEqual([]);
     await expect(page.locator("#board img.piece")).toHaveCount(32);
-  });
-
-  test("copy FEN puts the current position on the clipboard", async ({
-    page,
-    context,
-    browserName,
-  }) => {
-    // Only Chromium implements Playwright's clipboard-read permission; Firefox
-    // and WebKit throw "Unknown permission" before the test body runs.
-    test.skip(
-      browserName !== "chromium",
-      "clipboard-read permission is Chromium-only"
-    );
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await openFresh(page);
-    await page.locator("#copyFenBtn").click();
-    const clip = await page.evaluate(() => navigator.clipboard.readText());
-    const fen = await page.evaluate(() => window.ChessApp.state.game.fen());
-    expect(clip).toBe(fen);
   });
 });
 

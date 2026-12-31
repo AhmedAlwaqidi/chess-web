@@ -13,13 +13,6 @@
     return counts;
   }
 
-  function nonePlaceholder() {
-    const span = document.createElement("span");
-    span.className = "captured-none";
-    span.textContent = "none";
-    return span;
-  }
-
   App.updateCaptured = function () {
     const whiteCur = countPieces("w");
     const blackCur = countPieces("b");
@@ -36,34 +29,45 @@
     const whiteEl = document.getElementById("capturedWhite");
     const blackEl = document.getElementById("capturedBlack");
     whiteEl.innerHTML = whiteCaptured
-      .map((t) => `<span class="piece black">${App.PIECE_UNICODE[t]}</span>`)
+      .map(
+        (t) =>
+          `<img class="piece captured-piece" src="${App.pieceAsset(t, "b")}" alt="">`
+      )
       .join("");
     blackEl.innerHTML = blackCaptured
       .map(
         (t) =>
-          `<span class="piece white">${App.PIECE_UNICODE[t.toUpperCase()]}</span>`
+          `<img class="piece captured-piece" src="${App.pieceAsset(t, "w")}" alt="">`
       )
       .join("");
 
-    if (!whiteCaptured.length) {
-      whiteEl.append(nonePlaceholder());
+    // Material advantage: sum of PIECE_VALUES of white-captured minus
+    // black-captured, shown next to the leading side's tray.
+    const whiteScore = whiteCaptured.reduce(
+      (s, t) => s + App.PIECE_VALUES[t],
+      0
+    );
+    const blackScore = blackCaptured.reduce(
+      (s, t) => s + App.PIECE_VALUES[t],
+      0
+    );
+    const diff = whiteScore - blackScore;
+    const diffEl = document.getElementById("materialDiff");
+    if (diff === 0) {
+      diffEl.textContent = "";
+    } else if (diff > 0) {
+      diffEl.textContent = "+" + (diff / 100).toFixed(1).replace(/\.0$/, "");
+    } else {
+      diffEl.textContent = "+" + (-diff / 100).toFixed(1).replace(/\.0$/, "");
     }
-    if (!blackCaptured.length) {
-      blackEl.append(nonePlaceholder());
-    }
+    diffEl.dataset.side = diff > 0 ? "white" : diff < 0 ? "black" : "";
   };
 
-  App.updateEval = function () {
-    const game = App.state.game;
-    const el = document.getElementById("evalBox");
-    if (!el) return;
-    if (!game || game.game_over()) {
-      el.textContent = "—";
-      return;
-    }
-    const score = App.ChessAI.prototype.evaluate(game);
-    const pawns = (score / 100).toFixed(1);
-    el.textContent = (score >= 0 ? "+" : "") + pawns;
+  App.setControlsDisabled = function (opts) {
+    const undoBtn = document.getElementById("undoBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    if (undoBtn) undoBtn.disabled = opts.undo;
+    if (hintBtn) hintBtn.disabled = opts.hint;
   };
 
   App.updateStatus = function () {
@@ -75,6 +79,14 @@
 
     dot.className = "turn-dot " + (turn === "w" ? "white-turn" : "black-turn");
     text.textContent = (turn === "w" ? "White" : "Black") + " to move";
+
+    App.setControlsDisabled({
+      undo:
+        game.history().length === 0 ||
+        App.state.isAIThinking ||
+        game.game_over(),
+      hint: App.state.isAIThinking || game.game_over() || turn !== "w",
+    });
 
     if (game.game_over()) {
       if (game.in_checkmate()) {
