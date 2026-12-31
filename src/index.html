@@ -76,6 +76,11 @@
     <div class="rail-scrim" id="railScrim" aria-hidden="true"></div>
   </main>
 
+  <div id="version" class="version" style="text-align:center; padding:4px 0; color:var(--text-muted); font-size:var(--text-xs);"></div>
+  <script>
+    document.getElementById('version').textContent = 'v' + __APP_VERSION__;
+  </script>
+
   <div class="modal" id="promoModal" role="dialog" aria-modal="true"
        aria-label="Choose promotion piece">
     <div class="promo-choices" id="promoChoices"></div>

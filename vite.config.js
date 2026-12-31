@@ -1,9 +1,13 @@
 import { defineConfig } from "vite";
-import { cpSync } from "node:fs";
+import { cpSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// The app loads classic <script> tags and static assets by relative path, so
-// the build must ship js/, vendor/ and assets/ verbatim next to index.html.
+const pkg = JSON.parse(
+  readFileSync(resolve(__dirname, "package.json"), "utf8")
+);
+const sha = process.env.GITHUB_SHA?.slice(0, 7) || "dev";
+const VERSION = `${pkg.version}+${sha}`;
+
 function copyStaticDirs() {
   return {
     name: "copy-static-dirs",
@@ -23,6 +27,9 @@ export default defineConfig({
   root: "src",
   base: "./",
   plugins: [copyStaticDirs()],
+  define: {
+    __APP_VERSION__: JSON.stringify(VERSION),
+  },
   build: {
     outDir: "../dist",
     emptyOutDir: true,
