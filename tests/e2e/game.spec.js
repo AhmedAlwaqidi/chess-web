@@ -52,6 +52,42 @@ async function openFresh(page) {
   );
 }
 
+/**
+ * On phone viewports the rail is a closed drawer, so its controls are off
+ * screen until #menuBtn is tapped. Desktop keeps the rail inline.
+ */
+async function openDrawerIfMobile(page) {
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 959) {
+    await page.click("#menuBtn");
+  }
+}
+
+/**
+ * Tab into the board's roving tab stop. On phone the Menu button sits first
+ * in the tab order; on desktop it is hidden.
+ */
+async function tabToBoard(page) {
+  await page.keyboard.press("Tab");
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 959) {
+    await page.keyboard.press("Tab");
+  }
+}
+
+async function closeDrawerIfMobile(page) {
+  const viewport = page.viewportSize();
+  if (
+    viewport &&
+    viewport.width <= 959 &&
+    (await page
+      .locator("#sideRail")
+      .evaluate((el) => el.classList.contains("open")))
+  ) {
+    await page.keyboard.press("Escape");
+  }
+}
+
 // Tests -------------------------------------------------------------------
 
 test.describe("drag and drop", () => {
@@ -87,6 +123,7 @@ test.describe("persistence", () => {
     await clickMove(page, "e2", "e4");
     await waitForBlackReply(page);
 
+    await openDrawerIfMobile(page);
     await page.locator("#undoBtn").click();
     const afterUndo = await page.evaluate(() =>
       window.ChessApp.state.game.fen()
@@ -98,6 +135,7 @@ test.describe("persistence", () => {
 
   test("sound preference persists across reload", async ({ page }) => {
     await openFresh(page);
+    await openDrawerIfMobile(page);
     const btn = page.locator("#soundToggleBtn");
     await expect(btn).toHaveText("Sound: On");
     await btn.click();
@@ -191,8 +229,11 @@ test.describe("engine worker", () => {
 
   test("new game cancels an in-flight search", async ({ page }) => {
     await openFresh(page);
+    await openDrawerIfMobile(page);
     await page.locator("#depthSelect").selectOption("3");
+    await closeDrawerIfMobile(page);
     await clickMove(page, "e2", "e4");
+    await openDrawerIfMobile(page);
     await page.locator("#newGameBtn").click();
     await expect(page.locator("#status")).toHaveText("Your turn");
     await expect(pieceAt(page, "e2")).toHaveAttribute("src", /\/wP\.svg$/);
@@ -206,6 +247,7 @@ test.describe("board polish", () => {
       .locator("#board .square")
       .first()
       .getAttribute("data-square");
+    await openDrawerIfMobile(page);
     await page.locator("#flipBtn").click();
     const firstAfter = await page
       .locator("#board .square")
@@ -215,6 +257,7 @@ test.describe("board polish", () => {
     expect(firstAfter).toBe("h1");
     // The visual flip must also move the pieces, not just the square names.
     await expect(pieceAt(page, "h1")).toHaveAttribute("src", /\/wR\.svg$/);
+    await openDrawerIfMobile(page);
     await page.locator("#flipBtn").click();
   });
 
@@ -259,6 +302,7 @@ test.describe("accessibility", () => {
     await expect(sq(page, "a8")).toHaveAttribute("aria-rowindex", "1");
     await expect(sq(page, "a8")).toHaveAttribute("aria-colindex", "1");
 
+    await openDrawerIfMobile(page);
     await page.locator("#flipBtn").click();
 
     await expect(page.locator("#board")).toHaveAttribute(
@@ -276,9 +320,7 @@ test.describe("accessibility", () => {
     page,
   }) => {
     await openFresh(page);
-    // Board is the first focusable thing in the document, so one Tab lands on
-    // the roving tab stop (e4 by default).
-    await page.keyboard.press("Tab");
+    await tabToBoard(page);
     await expect(sq(page, "e4")).toBeFocused();
 
     // Down the board to e2, pick the pawn up, then up to e4 and drop it.
@@ -308,8 +350,9 @@ test.describe("accessibility", () => {
 
   test("flip reverses arrow key direction", async ({ page }) => {
     await openFresh(page);
-    await page.keyboard.press("Tab");
+    await tabToBoard(page);
     await expect(sq(page, "e4")).toBeFocused();
+    await openDrawerIfMobile(page);
     await page.locator("#flipBtn").click();
     await sq(page, "e4").focus();
     // Flipped, "down" on screen is up the board (toward rank 8).
